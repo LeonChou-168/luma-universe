@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1,viewport-fit=cover"
+    />
+    <title>LUMA Universe · 夜间工作室</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="universe.css" />
+  </head>
+  <body data-zone="studio">
+    <canvas id="view" aria-label="工作室、三维车库和公路驾驶"></canvas>
+
+    <header id="head">
+      <div class="logo">
+        <svg viewBox="0 0 36 28" width="33">
+          <path
+            fill="#ff8747"
+            d="M0 27 11 1h6L6 27zm9 0L20 1h6L15 27zm9 0L29 1h6L24 27z"
+          /></svg
+        >LUMA <span>UNIVERSE</span>
+      </div>
+      <div class="tools">
+        <button id="now" title="下一首" hidden></button>
+        <button
+          id="sound"
+          title="播放原创循环配乐 (M)"
+          aria-label="声音"
+          aria-pressed="false"
+        ></button
+        ><button
+          id="fx"
+          title="画面设置"
+          aria-label="画面设置"
+          aria-expanded="false"
+        ></button
+        ><button
+          id="shot"
+          title="保存无界面截图 (P)"
+          aria-label="保存截图"
+        ></button
+        ><button
+          id="film"
+          title="黑白电影 (C)"
+          aria-label="黑白电影"
+          hidden
+        ></button
+        ><button
+          id="brakeMenu"
+          title="暂停驾驶 (P)"
+          aria-label="暂停驾驶"
+          hidden
+        ></button
+        ><button id="full" title="全屏 (F)" aria-label="全屏"></button>
+      </div>
+    </header>
+    <section id="settings" hidden>
+      <div class="top">
+        <b>画面设置</b><button id="close" aria-label="关闭设置">×</button>
+      </div>
+      <label
+        >画质<select id="quality">
+          <option value="1">标准</option>
+          <option value="2">高清</option>
+          <option value="0">流畅</option>
+        </select></label
+      ><label
+        >镜头辉光<input
+          type="range"
+          id="bloom"
+          min="0"
+          max="100"
+          value="34" /></label
+      ><label
+        >胶片颗粒<input
+          type="range"
+          id="grain"
+          min="0"
+          max="55"
+          value="10" /></label
+      ><label>空间热点<input type="checkbox" id="beacons" checked /></label
+      ><label>场景动画<input type="checkbox" id="animate" checked /></label
+      ><label
+        >设备模型<select id="lod">
+          <option value="auto">自动</option>
+          <option value="near">近景</option>
+          <option value="far">远景</option>
+        </select></label
+      ><small id="numbers"></small><small id="stats"></small>
+    </section>
+    <div id="studioUI">
+      <div id="spots"></div>
+      <div id="inspection" hidden>
+        <div id="partName"></div>
+        <div id="modelName"></div>
+      </div>
+
+      <div id="bottom">
+        <div id="detail" hidden></div>
+        <nav aria-label="空间导航"></nav>
+      </div>
+      <button id="triplog" title="查看驾驶记录" hidden></button>
+      <div id="hint">拖动环视　·　滚轮缩放</div>
+    </div>
+    <section id="garageUI" hidden>
+      <div id="driveHelp">
+        拖动旋转　·　<b>← →</b> 转向　<b>↓</b> 刹车　<b>Shift</b> 加速
+      </div>
+      <button id="up" class="glass">↑　返回工作室</button>
+      <div id="carView">
+        <div class="garageLabel">
+          <span id="seq"></span><i></i> B1　/　地下车库
+        </div>
+        <h1 id="vehicle"></h1>
+        <div id="carSpec"></div>
+        <div id="carBest"></div>
+      </div>
+      <div id="selector">
+        <div id="swatches"></div>
+        <div id="pick" class="glass">
+          <button id="prevCar" aria-label="上一辆">‹</button>
+          <div id="optionsCar"></div>
+          <button id="nextCar" aria-label="下一辆">›</button>
+        </div>
+      </div>
+      <div id="departure">
+        <small>湾岸夜行　/　3.60 KM</small
+        ><button id="depart">驶入赛道　 ↗</button>
+      </div>
+    </section>
+    <div id="racing" hidden>
+      <div id="flash"></div>
+      <section id="hud" hidden>
+        <div id="track">
+          <div><b id="area"></b><span id="dist"></span></div>
+          <div class="bar"><i id="progress"></i></div>
+          <div id="time"></div>
+        </div>
+        <div id="meter">
+          <strong id="speed">0</strong><b>KM/H</b>
+          <div class="bar"><i id="fuel"></i></div>
+          <div class="read"><span>BOOST</span> <span id="power"></span></div>
+        </div>
+        <div id="pass"></div>
+        <div id="cue"></div>
+        <div id="pad">
+          <div>
+            <button data-key="ArrowLeft" aria-label="左转">‹</button
+            ><button data-key="ArrowRight" aria-label="右转">›</button>
+          </div>
+          <div>
+            <button data-key="ArrowDown">刹车</button
+            ><button data-key="ShiftLeft">加速</button>
+          </div>
+        </div>
+      </section>
+      <div id="notice" role="status"></div>
+      <dialog id="panel">
+        <h2 id="panelTitle"></h2>
+        <div id="report" hidden></div>
+        <div id="options">
+          <label
+            >画面风格<select id="look">
+              <option value="blue">冷蓝都市</option>
+              <option value="mono">黑白电影</option>
+            </select></label
+          ><label
+            >渲染质量<select id="raceQuality">
+              <option value="0">流畅</option>
+              <option value="1" selected>标准</option>
+              <option value="2">高清</option>
+            </select></label
+          ><label>音乐与引擎声<input type="checkbox" id="audio" /></label
+          ><label
+            >加速镜头动效<input type="checkbox" checked id="motion"
+          /></label>
+          <p>
+            自动巡航，左右方向键或 A / D 转向，↓ 或 S 刹车，按住 Shift
+            或空格加速。触屏可同时按住方向和加速键。
+          </p>
+          <p>
+            贴身超车可补充能量。碰车加时 3 秒，擦碰护栏加时 1
+            秒。以总用时最短为目标。
+          </p>
+        </div>
+        <button id="resume" class="start">继续驾驶</button
+        ><button id="restart">重新开始</button
+        ><button id="exit">返回车库</button
+        ><button id="returnStudio">乘电梯回工作室</button>
+      </dialog>
+    </div>
+    <dialog id="history">
+      <h2>湾岸夜行 · 驾驶记录</h2>
+      <div id="historyRows"></div>
+      <button id="dismiss">关闭</button>
+    </dialog>
+    <div id="status" role="status"></div>
+    <div id="lift" hidden>
+      <div class="door left"></div>
+      <div class="door right"></div>
+      <div id="floor">
+        <em id="arrow"></em><strong id="level"></strong><span id="place"></span>
+      </div>
+    </div>
+    <div id="loading">LUMA　/　UNIVERSE</div>
+    <script>
+      const assets = {};
+    </script>
+    <script src="three.js"></script>
+    <script src="rounded.js"></script>
+    <script src="engine.js"></script>
+    <script src="fluid.js"></script>
+    <script src="room.js"></script>
+    <script src="audio-kit.js"></script>
+    <script src="sim.js"></script>
+    <script src="road.js"></script>
+    <script src="garage.js"></script>
+    <script src="universe.js"></script>
+    <script src="space.js"></script>
+  </body>
+</html>
